@@ -1,0 +1,63 @@
+
+# 1. Credenciais do Artemis
+apiVersion: v1
+kind: Secret
+metadata:
+  name: artemis-secret
+  namespace: marketplace
+type: Opaque
+stringData:
+  ARTEMIS_USERNAME: admin
+  ARTEMIS_PASSWORD: admin
+
+---
+# 2. Deployment do Artemis
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: artemis
+  namespace: marketplace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: artemis
+  template:
+    metadata:
+      labels:
+        app: artemis
+    spec:
+      containers:
+        - name: artemis
+          image: vromero/activemq-artemis:2.11.0
+          ports:
+            - name: web
+              containerPort: 8161
+              protocol: TCP
+            - name: amqp
+              containerPort: 5672
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: artemis-secret
+
+---
+# 3. Service do Artemis
+apiVersion: v1
+kind: Service
+metadata:
+  name: artemis
+  namespace: marketplace
+spec:
+  type: ClusterIP
+  selector:
+    app: artemis
+  ports:
+    - name: web
+      port: 8161
+      targetPort: web
+      protocol: TCP
+    - name: amqp
+      port: 5672
+      targetPort: amqp
+      protocol: TCP

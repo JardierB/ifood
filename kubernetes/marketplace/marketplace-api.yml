@@ -1,0 +1,81 @@
+
+# 1. ConfigMap - Configurações da aplicação
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: marketplace-api-config
+  namespace: marketplace
+data:
+  QUARKUS_HTTP_HOST: "0.0.0.0"
+  QUARKUS_HTTP_PORT: "8081"
+
+  QUARKUS_DATASOURCE_REACTIVE_URL: "postgresql://postgres:5432/marketplace"
+  QUARKUS_DATASOURCE_JDBC_URL: "jdbc:postgresql://postgres:5432/marketplace"
+
+  MP_MESSAGING_CONNECTOR_SMALLRYE_AMQP_HOST: "artemis"
+  MP_MESSAGING_CONNECTOR_SMALLRYE_AMQP_PORT: "5672"
+
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+
+---
+# 2. Secret - Credenciais da aplicação
+apiVersion: v1
+kind: Secret
+metadata:
+  name: marketplace-api-secret
+  namespace: marketplace
+type: Opaque
+stringData:
+  QUARKUS_DATASOURCE_USERNAME: "marketplace"
+  QUARKUS_DATASOURCE_PASSWORD: "marketplace-dev-only"
+
+  MP_MESSAGING_CONNECTOR_SMALLRYE_AMQP_USERNAME: "admin"
+  MP_MESSAGING_CONNECTOR_SMALLRYE_AMQP_PASSWORD: "admin"
+
+---
+# 3. Deployment - Marketplace API
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: marketplace-api
+  namespace: marketplace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: marketplace-api
+  template:
+    metadata:
+      labels:
+        app: marketplace-api
+    spec:
+      containers:
+        - name: marketplace-api
+          image: jardierb/marketplace-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8081
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: marketplace-api-config
+            - secretRef:
+                name: marketplace-api-secret
+
+---
+# 4. Service - Marketplace API
+apiVersion: v1
+kind: Service
+metadata:
+  name: marketplace-api
+  namespace: marketplace
+spec:
+  type: ClusterIP
+  selector:
+    app: marketplace-api
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http
+      protocol: TCP

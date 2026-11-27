@@ -73,3 +73,14 @@ A imagem abaixo representa a arquitetura utilizada como referência para o desen
 ## 📌 Objetivo final
 
  Aprofundar os conhecimentos em Java e Quarkus, compreendendo na prática os fundamentos de arquitetura de microsserviços e as ferramentas utilizadas no desenvolvimento de aplicações distribuídas.
+
+## ☸️ Kubernetes — Módulo Marketplace
+
+Evoluímos a arquitetura do projeto com a implantação do módulo Marketplace em um cluster Kubernetes local (Minikube), integrando a API Quarkus aos serviços de infraestrutura.
+
+A documentação do processo, incluindo preparação do ambiente, execução manual com Docker e implantação por manifests YAML, está disponível em:
+
+➡️ [Guia de Kubernetes — Marketplace API](./kubernetes/marketplace/GUIA-KUBERNETES.md)
+
+A arquitetura do projeto e do módulo Marketplace pode ser consultada no próprio guia.
+
